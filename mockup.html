@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tally app mockup</title>
+<meta name="claude:search" content="A clickable phone app mockup for a gym log that counts reps from a smartwatch and answers questions about training. The visitor simulates a set, corrects the rep count, asks a sample question and pins the resulting chart to a stats screen. Bold red with chalk tally marks. All data is sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--red:#c4122d;--deep:#8f0a1e;--yellow:#ffd22e;--bg:light-dark(#fff,#191415);--ink:light-dark(#1b1516,#f7f0f0);--soft:light-dark(#f5e9ea,#30262a);--dim:light-dark(#665558,#c2b0b3);--bar:light-dark(#c4122d,#f0566c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2,.big{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:44px;background:none}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px #1b1516}
+
+.stage{min-height:100dvh;display:grid;grid-template-columns:minmax(0,400px) 390px;gap:72px;justify-content:center;align-items:center;padding:24px}
+.about{color:#fff}
+.about h1{font-size:52px}
+.about p{margin-top:16px;font-size:18px}
+.about ol{margin:28px 0 0;padding-left:22px;font-size:17px}
+.about li{padding:5px 0 5px 6px}
+.about .note{font-size:15px;margin-top:28px}
+
+.app{height:min(800px,calc(100dvh - 48px));display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--bg);border:8px solid #1b1516;border-radius:44px;overflow:hidden}
+.view{overflow-y:auto;height:100%}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--soft);padding:6px 10px 10px}
+nav button{font-weight:600;color:var(--dim);border-radius:12px}
+nav button[aria-current=page]{background:var(--soft);color:var(--ink)}
+
+.lift{background:var(--red);color:#fff;padding:22px 22px 24px}
+.lift h2{font-size:38px;margin-top:4px}
+.marks{display:block;width:100%;height:150px;margin:18px 0 10px}
+.marks line{stroke:#fff;stroke-width:9;stroke-linecap:round}
+.marks .off{opacity:.24}
+.count{display:flex;align-items:baseline;gap:10px;font-size:18px}
+.count .big{font-size:60px}
+.main{width:100%;background:var(--yellow);color:#1b1516;font-weight:600;font-size:18px;border-radius:14px;min-height:54px;margin-top:14px}
+.fix{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.fix div{display:flex;gap:8px}
+.fix button{width:48px;height:48px;border:2px solid #fff;border-radius:50%;font-size:24px;line-height:1}
+.pad{padding:20px 22px 24px}
+.pad h2{font-size:32px}
+.pad h3{font-size:18px;font-weight:600}
+.sets{list-style:none;margin-top:6px}
+.sets li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--soft)}
+.sets li:last-child{border:0}
+.dim{color:var(--dim)}
+
+.ask{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.talk{overflow-y:auto;padding:20px 22px}
+.chips{display:grid;gap:8px;margin-top:16px}
+.chips button{text-align:left;background:var(--soft);border-radius:12px;padding:10px 14px;font-weight:500}
+.me{background:var(--red);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;margin:20px 0 14px auto;width:fit-content;max-width:88%;overflow-wrap:anywhere}
+.ans h3{font-size:20px;line-height:1.25}
+.ans p{margin-top:6px}
+.pin{border:2px solid var(--ink);border-radius:12px;font-weight:600;padding:0 16px;margin-top:14px}
+.pin:disabled{border-color:var(--soft);color:var(--dim);cursor:default}
+form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--soft)}
+form input{flex:1;height:46px;border:1px solid var(--dim);border-radius:12px;background:var(--bg);padding:0 12px}
+form button{background:var(--red);color:#fff;font-weight:600;border-radius:12px;padding:0 18px}
+
+.bars{display:grid;gap:9px;margin-top:14px}
+.bars div{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:15px}
+.bars i{display:block;height:18px;background:var(--bar);border-radius:3px}
+.bars b{font-weight:600;text-align:right}
+.line{display:block;width:100%;margin-top:12px}
+.line text{fill:var(--ink);font-size:14px}
+.line path{fill:none;stroke:var(--bar);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.line circle{fill:var(--bar)}
+.stat{padding:20px 0;border-bottom:1px solid var(--soft)}
+.stat button{color:var(--dim);text-decoration:underline;padding:0;margin-top:6px}
+
+@media(max-width:860px){
+ .stage{display:block;padding:0}
+ .about{padding:10px 22px}
+ .about h1,.about p:not(.note),.about ol{display:none}
+ .about .note{margin:0;font-size:14px}
+ .app{height:calc(100dvh - 41px);border:0;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="about">
+    <h1>Your watch counts the reps. You ask the questions.</h1>
+    <p>Tally is a gym log that fills itself in, then builds whatever stat you ask for.</p>
+    <ol>
+      <li>Start a set and watch it count.</li>
+      <li>Ask a question about your training.</li>
+      <li>Pin the answer to your stats.</li>
+    </ol>
+    <p class="note">Mockup with sample data. No watch is connected.</p>
+  </header>
+  <main class="app" aria-label="Tally app">
+    <div id="screen"></div>
+    <nav aria-label="App"></nav>
+  </main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plan=[
+  {name:'Bench press',kg:80,reps:8,sets:3},
+  {name:'Barbell row',kg:60,reps:10,sets:3},
+  {name:'Overhead press',kg:45,reps:8,sets:3}
+];
+const answers=[
+  {q:'When should I add weight on bench?',keys:/add|heavier|increase|bench/i,title:'Go to 82.5 kg next session',text:'You hit all 24 reps at 80 kg in two sessions in a row. Total reps per session:',bars:[['Session 1',19],['Session 2',21],['Session 3',22],['Session 4',24],['Session 5',24]]},
+  {q:'Am I getting stronger?',keys:/strong|progress|improv/i,title:'Yes. Your bench is up 9 kg in 8 weeks',text:'Estimated one-rep max, from your best set each week:',line:[92,90,93,95,96,98,99,101]},
+  {q:'Which muscles am I skipping?',keys:/muscle|skip|leg|neglect/i,title:'Legs. Only 9 of your 117 sets this month',text:'Sets this month:',bars:[['Chest',36],['Back',30],['Shoulders',22],['Arms',20],['Legs',9]]},
+  {q:'How long do I rest between sets?',keys:/rest|break|long/i,title:'Longest on bench, at 2:40',text:'Average rest, in minutes:',bars:[['Bench press',160,'2:40'],['Overhead press',135,'2:15'],['Barbell row',125,'2:05'],['Bicep curl',80,'1:20']]}
+];
+let s={tab:'lift',ex:0,log:[{ex:0,reps:8},{ex:0,reps:8}],phase:'ready',n:0,talk:[],pins:[1],draft:''};
+let timer;
+
+const chart=a=>{
+  if(a.line){
+    const lo=88,hi=103,x=i=>16+i*41,y=v=>120-(v-lo)/(hi-lo)*95,last=a.line.length-1;
+    return `<svg class="line" viewBox="0 0 320 150" role="img" aria-label="Weekly estimate rises from ${a.line[0]} to ${a.line[last]} kg"><path d="M${a.line.map((v,i)=>x(i)+' '+y(v)).join('L')}"/><circle cx="${x(0)}" cy="${y(a.line[0])}" r="5"/><circle cx="${x(last)}" cy="${y(a.line[last])}" r="6"/><text x="8" y="${y(a.line[0])-14}">${a.line[0]} kg</text><text x="312" y="${y(a.line[last])-12}" text-anchor="end">${a.line[last]} kg</text><text x="8" y="146">Week 1</text><text x="312" y="146" text-anchor="end">Week 8</text></svg>`;
+  }
+  const max=Math.max(...a.bars.map(b=>b[1]));
+  return `<div class="bars">${a.bars.map(b=>`<div><span>${b[0]}</span><i style="width:${b[1]/max*100}%"></i><b>${b[2]||b[1]}</b></div>`).join('')}</div>`;
+};
+const marks=(n,goal)=>{
+  const total=Math.max(n,goal),groups=Math.ceil(total/5),w=groups*130;
+  let out='';
+  for(let i=0;i<total;i++){
+    const g=Math.floor(i/5)*130,k=i%5,c=i<n?'':' class="off"';
+    out+=k<4?`<line${c} x1="${g+24+k*25}" y1="${14+k%2*5}" x2="${g+21+k*25+k%3*2}" y2="${128-k%2*6}"/>`:`<line${c} x1="${g+8}" y1="104" x2="${g+116}" y2="36"/>`;
+  }
+  return `<svg class="marks" viewBox="0 0 ${w} 142" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${out}</svg>`;
+};
+const views={
+  lift(){
+    const e=plan[s.ex];
+    const log=plan.map((p,i)=>{
+      const sets=s.log.filter(l=>l.ex===i);
+      return sets.length?`<h3 style="margin-top:14px">${p.name}</h3><ul class="sets">${sets.map((l,j)=>`<li><span class="dim">Set ${j+1}</span><span>${l.reps} reps at ${p.kg} kg</span></li>`).join('')}</ul>`:'';
+    }).join('');
+    let top;
+    if(!e)top=`<h2>Workout done</h2><p style="margin-top:8px">${s.log.length} sets logged, and you typed none of them.</p><button class="main" data-do="reset">Start again</button>`;
+    else{
+      const set=s.log.filter(l=>l.ex===s.ex).length+1;
+      const act={
+        ready:`<button class="main" data-do="start">Start set</button>`,
+        live:`<button class="main" data-do="stop">Finish set</button>`,
+        check:`<div class="fix"><span>Count wrong? Fix it.</span><div><button data-do="less" aria-label="One rep fewer">−</button><button data-do="more" aria-label="One rep more">+</button></div></div><button class="main" data-do="save">Save set</button>`
+      }[s.phase];
+      top=`<p>Set ${set} of ${e.sets}, ${e.kg} kg</p><h2>${e.name}</h2>${marks(s.n,e.reps)}<p class="count" aria-live="polite"><span class="big">${s.n}</span> of ${e.reps} reps</p>${act}`;
+    }
+    return `<div class="view"><section class="lift">${top}</section><section class="pad"><h2>Today</h2>${log}</section></div>`;
+  },
+  ask(){
+    const talk=s.talk.map(t=>{
+      const a=answers[t.a];
+      return `<p class="me">${esc(t.q)}</p><div class="ans">${a?`<h3>${a.title}</h3><p>${a.text}</p>${chart(a)}<button class="pin" data-pin="${t.a}" ${s.pins.includes(t.a)?'disabled':''}>${s.pins.includes(t.a)?'Pinned to My stats':'Pin to My stats'}</button>`:`<h3>This mockup can’t answer that one yet</h3><p>The real app would build it from your training data. Try a sample question for now.</p>`}</div>`;
+    }).join('');
+    const left=answers.map((a,i)=>s.talk.some(t=>t.a===i)?'':`<button data-q="${i}">${a.q}</button>`).join('');
+    return `<div class="ask"><div class="talk pad"><h2>Ask about your training</h2>${talk}<div class="chips">${left}</div></div><form><input id="question" aria-label="Your question" placeholder="Type a question" autocomplete="off" maxlength="200" value="${esc(s.draft)}"><button>Ask</button></form></div>`;
+  },
+  stats(){
+    return `<div class="view pad"><h2>My stats</h2>${s.pins.length?s.pins.map(i=>`<section class="stat"><h3>${answers[i].title}</h3><p class="dim">${answers[i].text}</p>${chart(answers[i])}<button data-unpin="${i}">Remove</button></section>`).join(''):'<p style="margin-top:12px">Nothing pinned. Ask a question, then pin the answer to keep it here.</p>'}<button class="pin" data-tab="ask">Ask for another stat</button></div>`;
+  }
+};
+const draw=()=>{
+  const old=$('.view'),top=old?old.scrollTop:0,same=$('#screen').dataset.tab===s.tab;
+  $('#screen').innerHTML=views[s.tab]();
+  $('#screen').dataset.tab=s.tab;
+  if(same&&$('.view'))$('.view').scrollTop=top;
+  $('nav').innerHTML=[['lift','Lift'],['ask','Ask'],['stats','My stats']].map(([k,l])=>`<button data-tab="${k}" ${s.tab===k?'aria-current="page"':''}>${l}</button>`).join('');
+};
+const run=()=>{
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    s.n++;
+    if(s.n>=plan[s.ex].reps){clearInterval(timer);s.phase='check'}
+    if(s.tab==='lift')draw();
+  },850);
+};
+const acts={
+  start(){s.phase='live';s.n=0;run()},
+  stop(){clearInterval(timer);s.phase='check'},
+  less(){s.n=Math.max(0,s.n-1)},
+  more(){s.n=Math.min(20,s.n+1)},
+  save(){
+    s.log.push({ex:s.ex,reps:s.n});
+    if(s.log.filter(l=>l.ex===s.ex).length>=plan[s.ex].sets)s.ex++;
+    s.n=0;s.phase='ready';
+  },
+  reset(){s.ex=0;s.log=[];s.n=0;s.phase='ready'}
+};
+const ask=(q,a)=>{
+  s.talk.push({q,a});s.draft='';draw();
+  const m=document.querySelectorAll('.me');
+  $('.talk').scrollTop+=m[m.length-1].getBoundingClientRect().top-$('.talk').getBoundingClientRect().top-12;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const d=b.dataset;
+  if(d.q!==undefined)return ask(answers[d.q].q,+d.q);
+  if(d.pin!==undefined){
+    const t=$('.talk').scrollTop;
+    s.pins.unshift(+d.pin);draw();$('.talk').scrollTop=t;
+    return;
+  }
+  if(d.tab)s.tab=d.tab;
+  else if(d.do)acts[d.do]();
+  else if(d.unpin!==undefined)s.pins=s.pins.filter(i=>i!==+d.unpin);
+  else return;
+  draw();
+  const again=d.do&&($(`[data-do="${d.do}"]`)||$('.main'))||d.tab&&$(`nav [data-tab="${d.tab}"]`);
+  if(again)again.focus({preventScroll:true});
+});
+document.addEventListener('input',e=>{if(e.target.id==='question')s.draft=e.target.value});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const q=s.draft.trim();
+  if(q)ask(q,answers.findIndex(a=>a.q.toLowerCase()===q.toLowerCase()||a.keys.test(q)));
+});
+const hot=window.claude?.hot;
+const start=d=>{if(d&&d.tab)s=d;draw();if(s.phase==='live')run()};
+hot?.snapshot?.(()=>s);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

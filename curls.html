@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tally curl test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:#c4122d;color:#fff;font:18px/1.45 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:28px 22px}
+h1{font-size:34px;line-height:1.1;margin:0 0 12px}
+p{margin:0 0 12px}
+#count{font-size:150px;font-weight:800;line-height:1;margin:20px 0 4px}
+button,input{font:inherit;min-height:54px;width:100%;border-radius:14px;margin-top:10px}
+button{border:0;background:#ffd22e;color:#1b1516;font-weight:600}
+button.plain{background:none;color:#fff;border:2px solid #fff}
+input{border:0;padding:0 14px;color:#1b1516;background:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+li{padding:4px 0}
+#past+p{margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Curl test</h1>
+  <p id="msg" aria-live="polite">Hold your phone firmly in the hand you’ll curl with. Tap Start, let your arm hang, and stay still until it says go.</p>
+  <div id="count" aria-live="polite">0</div>
+  <button id="go">Start</button>
+  <form id="check" hidden>
+    <label for="real">How many curls did you really do?</label>
+    <input id="real" type="number" inputmode="numeric" min="0" max="200" required>
+    <button>Save result</button>
+    <button type="button" class="plain" id="save">Download motion data</button>
+  </form>
+  <section id="past" hidden>
+    <h2>Your results</h2>
+    <ul id="list"></ul>
+  </section>
+  <p>Everything stays on this phone. Nothing is uploaded.</p>
+</main>
+<script type="module">
+import { createRepCounter } from './rep-counter.js';
+
+const $ = id => document.getElementById(id);
+const KEY = 'tally-curl-results';
+let counter, rows = [], running = false, reps = 0, ready = false, lock, sound, noData;
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+let results = load();
+
+function showResults() {
+  $('past').hidden = !results.length;
+  $('list').replaceChildren(...results.map(r => {
+    const li = document.createElement('li');
+    li.textContent = `Counted ${r.counted}, you did ${r.real}${r.counted === r.real ? '. Correct.' : `. Off by ${Math.abs(r.counted - r.real)}.`}`;
+    return li;
+  }));
+}
+
+function beep() {
+  navigator.vibrate?.(60);
+  if (!sound) return;
+  const o = sound.createOscillator(), v = sound.createGain();
+  v.gain.value = 0.15;
+  o.frequency.value = 880;
+  o.connect(v).connect(sound.destination);
+  o.start();
+  o.stop(sound.currentTime + 0.08);
+}
+
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x === null) return;
+  clearTimeout(noData);
+  const t = performance.now();
+  rows.push([Math.round(t), a.x, a.y, a.z]);
+  const s = counter.add(t, a.x, a.y, a.z);
+  if (s.ready && !ready) { ready = true; $('msg').textContent = 'Go. Start curling.'; beep(); }
+  if (s.reps !== reps) { reps = s.reps; $('count').textContent = reps; beep(); }
+}
+
+function stop(message) {
+  running = false;
+  removeEventListener('devicemotion', onMotion);
+  clearTimeout(noData);
+  lock?.release().catch(() => {});
+  lock = null;
+  $('go').textContent = 'Start again';
+  $('msg').textContent = message;
+}
+
+async function start() {
+  try {
+    sound ??= new AudioContext();
+    sound.resume();
+  } catch {}
+  if (typeof DeviceMotionEvent === 'undefined') return stop('This browser has no motion sensor. Open this page on your phone.');
+  if (DeviceMotionEvent.requestPermission) {
+    const answer = await DeviceMotionEvent.requestPermission().catch(() => 'denied');
+    if (answer !== 'granted') return stop('Motion access is off. Close this tab, open the page again and tap Allow.');
+  }
+  counter = createRepCounter();
+  rows = []; reps = 0; ready = false; running = true;
+  $('count').textContent = 0;
+  $('check').hidden = true;
+  $('go').textContent = 'Stop';
+  $('msg').textContent = 'Let your arm hang and stay still…';
+  try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  // Leaves time to lower the arm after tapping.
+  setTimeout(() => {
+    if (!running) return;
+    addEventListener('devicemotion', onMotion);
+    noData = setTimeout(() => stop('No motion data arrived. Open this page on your phone, over https.'), 3000);
+  }, 2000);
+}
+
+$('go').onclick = () => {
+  if (!running) return start();
+  stop(ready ? 'Set finished.' : 'Stopped before counting began.');
+  $('check').hidden = !ready;
+};
+$('check').onsubmit = e => {
+  e.preventDefault();
+  results = [{ counted: reps, real: Number($('real').value) }, ...results].slice(0, 50);
+  try { localStorage.setItem(KEY, JSON.stringify(results)); } catch {}
+  $('real').value = '';
+  $('check').hidden = true;
+  showResults();
+};
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['ms,x,y,z\n' + rows.map(r => r.join()).join('\n')], { type: 'text/csv' }));
+  a.download = `curls-counted-${reps}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+showResults();
+</script>
+</body>
+</html>
